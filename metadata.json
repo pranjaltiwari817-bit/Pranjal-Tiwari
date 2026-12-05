@@ -1,0 +1,6 @@
+{
+  "name": "AYODHYA OPEN WORLD – GANGSTER LIFE",
+  "description": "A 3D open-world action and lifestyle game spanning Ayodhya, Sultanpur, Lucknow, Amethi, and Ambedkar Nagar with 360-degree camera controls, customizable characters, vehicles, and original missions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
