@@ -52,6 +52,7 @@ import {
 } from '../game/worldData';
 import { CharacterPreview3D } from './CharacterPreview3D';
 import { MenuScreen } from './MainMenuModal';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export const DEFAULT_SENSITIVITY: SensitivitySettings = {
   preset: 'medium',
@@ -1509,6 +1510,8 @@ export const PauseMenuModal: React.FC<{
             </button>
           ))}
         </div>
+
+        <PWAInstallButton />
 
         <button
           type="button"

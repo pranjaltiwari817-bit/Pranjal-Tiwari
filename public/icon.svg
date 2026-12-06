@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A1A24" />
+      <stop offset="100%" stop-color="#0B0B10" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+    <linearGradient id="skyGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#111111" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgGrad)" />
+  <circle cx="256" cy="215" r="145" fill="url(#skyGlow)" />
+  <circle cx="256" cy="205" r="96" fill="url(#goldGrad)" opacity="0.92" />
+  <!-- Temple Shikhara Silhouette -->
+  <path d="M180 282 L198 214 L214 232 L256 142 L298 232 L314 214 L332 282 Z" fill="#111111" />
+  <rect x="253" y="122" width="6" height="24" rx="2" fill="#111111" />
+  <path d="M244 132 L268 126 L256 118 Z" fill="#FDE68A" />
+  <!-- Highway Horizon -->
+  <path d="M56 368 L175 282 L337 282 L456 368 Z" fill="#1E293B" />
+  <path d="M250 282 L262 282 L274 368 L238 368 Z" fill="#F59E0B" />
+  <!-- Sleek Supercar Silhouette -->
+  <path d="M138 336 L168 312 L222 296 L308 296 L354 316 L378 336 L374 352 L142 352 Z" fill="#090D16" stroke="#F59E0B" stroke-width="5" stroke-linejoin="round" />
+  <circle cx="192" cy="352" r="21" fill="#111111" stroke="#F59E0B" stroke-width="6" />
+  <circle cx="322" cy="352" r="21" fill="#111111" stroke="#F59E0B" stroke-width="6" />
+  <rect x="150" y="328" width="22" height="8" rx="4" fill="#FDE68A" />
+  <rect x="342" y="328" width="20" height="8" rx="4" fill="#EF4444" />
+  <!-- Bold Emblem Wordmark -->
+  <text x="256" y="424" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="44" letter-spacing="4" fill="#FFFFFF">AYODHYA</text>
+  <text x="256" y="458" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="22" letter-spacing="6" fill="#F59E0B">GTA LIFE SIM</text>
+</svg>

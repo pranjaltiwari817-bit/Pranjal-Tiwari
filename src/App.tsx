@@ -22,8 +22,12 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { recordGameSessionIfNeeded } from './analytics/tracker';
+import { AdminDashboard } from './components/AdminDashboard';
 import { CheatTerminalModal } from './components/CheatTerminalModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { MainMenuModal, MenuScreen } from './components/MainMenuModal';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { PropertyBusinessModal } from './components/PropertyBusinessModal';
 import { RadarMinimap } from './components/RadarMinimap';
 import {
@@ -228,7 +232,11 @@ function loadSavedState(): SavedState {
   }
 }
 
-export default function App() {
+function GameApp() {
+  useEffect(() => {
+    void recordGameSessionIfNeeded();
+  }, []);
+
   const initialSave = useRef<SavedState | null>(null);
   if (initialSave.current === null) {
     initialSave.current = loadSavedState();
@@ -1257,6 +1265,9 @@ export default function App() {
       {/* Dedicated Full-Screen WebGL Mount Container */}
       <div ref={canvasMountRef} className="absolute inset-0 h-full w-full" />
 
+      {/* Offline PWA Status Indicator */}
+      <OfflineIndicator />
+
       {/* Non-blocking Portrait Orientation Hint on Mobile */}
       {isPortraitMobile && !portraitHintDismissed && (
         <div className="fixed bottom-3 left-1/2 z-50 flex w-[92vw] max-w-sm -translate-x-1/2 items-center justify-between gap-2 rounded-xl border border-amber-400/50 bg-[#0B0E14]/95 px-3 py-2 text-xs text-slate-100 shadow-xl">
@@ -1786,5 +1797,17 @@ export default function App() {
         />
       )}
     </div>
+  );
+}
+
+export default function App() {
+  const isAdminRoute =
+    typeof window !== 'undefined' &&
+    window.location.pathname.startsWith('/admin');
+
+  return (
+    <ErrorBoundary>
+      {isAdminRoute ? <AdminDashboard /> : <GameApp />}
+    </ErrorBoundary>
   );
 }

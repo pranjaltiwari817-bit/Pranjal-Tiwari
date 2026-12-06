@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified owner administrator allowed to read private game analytics and download records.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID of the owner."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Verified owner email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner"],
+          "maxLength": 16,
+          "description": "Strict RBAC role identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was registered."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "PlayerSession": {
+      "title": "PlayerSession",
+      "description": "Privacy-friendly anonymous game session open event with UTM attribution.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique per-tab game session identifier."
+        },
+        "anonPlayerId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Anonymous random browser/device UUID without PII."
+        },
+        "isReturning": {
+          "type": "boolean",
+          "description": "Whether the anonymous player had a prior recorded visit."
+        },
+        "visitNumber": {
+          "type": "integer",
+          "description": "Incremental anonymous open counter on this device."
+        },
+        "utmSource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "description": "Normalized acquisition source (e.g., instagram, direct, youtube)."
+        },
+        "utmMedium": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_\\-]*$",
+          "description": "Campaign medium (e.g., story, bio, reel)."
+        },
+        "utmCampaign": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Campaign tag from UTM link."
+        },
+        "referrerHost": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Hostname of external HTTP referrer."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["android", "ios", "desktop", "other"],
+          "maxLength": 16,
+          "description": "Coarse device category."
+        },
+        "dayKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "UTC date key YYYY-MM-DD."
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "description": "UTC month key YYYY-MM."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the session start."
+        }
+      },
+      "required": [
+        "sessionId",
+        "anonPlayerId",
+        "isReturning",
+        "visitNumber",
+        "utmSource",
+        "utmMedium",
+        "utmCampaign",
+        "referrerHost",
+        "deviceType",
+        "dayKey",
+        "monthKey",
+        "createdAt"
+      ]
+    },
+    "DownloadEvent": {
+      "title": "DownloadEvent",
+      "description": "Server-validated APK download record carrying an HMAC-signed serverReceipt.",
+      "type": "object",
+      "properties": {
+        "downloadId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique server-issued download event ID."
+        },
+        "visitorHash": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$",
+          "description": "One-way salted HMAC hash used to distinguish unique vs repeat APK downloads."
+        },
+        "isUniqueDownload": {
+          "type": "boolean",
+          "description": "True if this visitorHash had not downloaded before."
+        },
+        "utmSource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "description": "Normalized download acquisition source."
+        },
+        "utmMedium": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_\\-]*$",
+          "description": "Campaign medium."
+        },
+        "utmCampaign": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Campaign name."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "web", "other"],
+          "maxLength": 16,
+          "description": "Client platform initiating APK download."
+        },
+        "serverReceipt": {
+          "type": "string",
+          "minLength": 80,
+          "maxLength": 140,
+          "pattern": "^[a-f0-9]{16}\\.[0-9]{10,14}\\.[a-f0-9]{64}$",
+          "description": "Express server HMAC-SHA256 verification token (nonce.timestamp.signature)."
+        },
+        "dayKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "UTC date key YYYY-MM-DD."
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "description": "UTC month key YYYY-MM."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of download verification."
+        }
+      },
+      "required": [
+        "downloadId",
+        "visitorHash",
+        "isUniqueDownload",
+        "utmSource",
+        "utmMedium",
+        "utmCampaign",
+        "platform",
+        "serverReceipt",
+        "dayKey",
+        "monthKey",
+        "createdAt"
+      ]
+    },
+    "ConnectionTest": {
+      "title": "ConnectionTest",
+      "description": "Single read-only document used at startup to verify Firestore connectivity.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Connectivity check marker."
+        }
+      },
+      "required": ["status"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Owner admin user registry; strictly limited to authenticated verified owner."
+    },
+    "/player_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PlayerSession" },
+      "description": "Anonymous game open/session events; create-only for players, read/manage restricted strictly to verified owner."
+    },
+    "/download_events/{downloadId}": {
+      "schema": { "$ref": "#/entities/DownloadEvent" },
+      "description": "Server-receipt-verified APK download records; read/list/update/delete strictly limited to verified owner."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionTest" },
+      "description": "Read-only startup connection health check at /test/connection."
+    }
+  }
+}

@@ -1,0 +1,231 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Identity & Validation Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerAdminEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'pranjaltiwari817@gmail.com';
+    }
+
+    function isAdmin() {
+      return isOwnerAdminEmail() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidAdminUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        data.uid is string &&
+        data.uid == uid &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 120 &&
+        data.role is string &&
+        data.role == 'owner' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPlayerSession(data, sessionId) {
+      return data.keys().hasAll([
+          'sessionId',
+          'anonPlayerId',
+          'isReturning',
+          'visitNumber',
+          'utmSource',
+          'utmMedium',
+          'utmCampaign',
+          'referrerHost',
+          'deviceType',
+          'dayKey',
+          'monthKey',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sessionId',
+          'anonPlayerId',
+          'isReturning',
+          'visitNumber',
+          'utmSource',
+          'utmMedium',
+          'utmCampaign',
+          'referrerHost',
+          'deviceType',
+          'dayKey',
+          'monthKey',
+          'createdAt'
+        ]) &&
+        data.sessionId is string &&
+        data.sessionId == sessionId &&
+        data.sessionId.size() >= 8 &&
+        data.sessionId.size() <= 64 &&
+        data.sessionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.anonPlayerId is string &&
+        data.anonPlayerId.size() >= 8 &&
+        data.anonPlayerId.size() <= 64 &&
+        data.anonPlayerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.isReturning is bool &&
+        data.visitNumber is int &&
+        data.visitNumber >= 1 &&
+        data.visitNumber <= 100000 &&
+        data.utmSource is string &&
+        data.utmSource.size() >= 1 &&
+        data.utmSource.size() <= 40 &&
+        data.utmSource.matches('^[a-z0-9_\\-]+$') &&
+        data.utmMedium is string &&
+        data.utmMedium.size() <= 40 &&
+        data.utmMedium.matches('^[a-z0-9_\\-]*$') &&
+        data.utmCampaign is string &&
+        data.utmCampaign.size() <= 64 &&
+        data.utmCampaign.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.referrerHost is string &&
+        data.referrerHost.size() <= 80 &&
+        data.deviceType is string &&
+        data.deviceType in ['android', 'ios', 'desktop', 'other'] &&
+        data.dayKey is string &&
+        data.dayKey.size() == 10 &&
+        data.dayKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.monthKey is string &&
+        data.monthKey.size() == 7 &&
+        data.monthKey.matches('^[0-9]{4}-[0-9]{2}$') &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidDownloadEvent(data, downloadId) {
+      return data.keys().hasAll([
+          'downloadId',
+          'visitorHash',
+          'isUniqueDownload',
+          'utmSource',
+          'utmMedium',
+          'utmCampaign',
+          'platform',
+          'serverReceipt',
+          'dayKey',
+          'monthKey',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'downloadId',
+          'visitorHash',
+          'isUniqueDownload',
+          'utmSource',
+          'utmMedium',
+          'utmCampaign',
+          'platform',
+          'serverReceipt',
+          'dayKey',
+          'monthKey',
+          'createdAt'
+        ]) &&
+        data.downloadId is string &&
+        data.downloadId == downloadId &&
+        data.downloadId.size() >= 8 &&
+        data.downloadId.size() <= 64 &&
+        data.downloadId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.visitorHash is string &&
+        data.visitorHash.size() >= 16 &&
+        data.visitorHash.size() <= 64 &&
+        data.visitorHash.matches('^[a-f0-9]+$') &&
+        data.isUniqueDownload is bool &&
+        data.utmSource is string &&
+        data.utmSource.size() >= 1 &&
+        data.utmSource.size() <= 40 &&
+        data.utmSource.matches('^[a-z0-9_\\-]+$') &&
+        data.utmMedium is string &&
+        data.utmMedium.size() <= 40 &&
+        data.utmMedium.matches('^[a-z0-9_\\-]*$') &&
+        data.utmCampaign is string &&
+        data.utmCampaign.size() <= 64 &&
+        data.utmCampaign.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.platform is string &&
+        data.platform in ['android', 'web', 'other'] &&
+        data.serverReceipt is string &&
+        data.serverReceipt.size() >= 80 &&
+        data.serverReceipt.size() <= 140 &&
+        data.serverReceipt.matches('^[a-f0-9]{16}\\.[0-9]{10,14}\\.[a-f0-9]{64}$') &&
+        data.dayKey is string &&
+        data.dayKey.size() == 10 &&
+        data.dayKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.monthKey is string &&
+        data.monthKey.size() == 7 &&
+        data.monthKey.matches('^[0-9]{4}-[0-9]{2}$') &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && ((request.auth.uid == uid && isOwnerAdminEmail()) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isOwnerAdminEmail() && isValidId(uid) && request.auth.uid == uid &&
+        isValidAdminUser(incoming(), uid) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email']);
+      allow delete: if false;
+    }
+
+    match /player_sessions/{sessionId} {
+      allow get: if isAdmin() && isValidId(sessionId);
+      allow list: if isAdmin();
+      allow create: if isValidId(sessionId) && isValidPlayerSession(incoming(), sessionId) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(sessionId) && isValidPlayerSession(incoming(), sessionId) &&
+        incoming().sessionId == existing().sessionId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['utmSource', 'utmMedium', 'utmCampaign']);
+      allow delete: if isAdmin() && isValidId(sessionId);
+    }
+
+    match /download_events/{downloadId} {
+      allow get: if isAdmin() && isValidId(downloadId);
+      allow list: if isAdmin();
+      allow create: if isValidId(downloadId) && isValidDownloadEvent(incoming(), downloadId) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(downloadId) && isValidDownloadEvent(incoming(), downloadId) &&
+        incoming().downloadId == existing().downloadId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['isUniqueDownload', 'utmSource', 'utmMedium', 'utmCampaign']);
+      allow delete: if isAdmin() && isValidId(downloadId);
+    }
+
+    // Startup Connectivity Probe (getDocFromServer(doc(db, 'test', 'connection')))
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

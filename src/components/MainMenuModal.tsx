@@ -14,6 +14,7 @@ import {
   User,
   Wrench,
 } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type MenuScreen =
   | 'none'
@@ -171,6 +172,8 @@ export const MainMenuModal: React.FC<MainMenuModalProps> = ({
             </button>
           )}
         </div>
+
+        <PWAInstallButton />
 
         <div className="grid grid-cols-2 gap-2">
           {navItems.map((item) => (
